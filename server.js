@@ -4,8 +4,12 @@ const cors = require("cors");
 require("dotenv").config();
 
 const app = express();
+app.use(cors({
+    origin: "https://student-hub-zeta-nine.vercel.app",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type"]
+}));
 
-app.use(cors());
 app.use(express.json());
 
 // MySQL Connection
@@ -14,9 +18,11 @@ const db = mysql.createConnection({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    port: process.env.DB_PORT
+    port: process.env.DB_PORT,
+   ssl: process.env.DB_ENABLE_SSL === "true" ? {
+    minVersion: "TLSv1.2"
+} : null
 });
-
 db.connect((err) => {
     if (err) {
         console.log("Database connection failed:", err.message);
